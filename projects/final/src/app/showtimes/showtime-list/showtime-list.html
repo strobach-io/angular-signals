@@ -1,0 +1,27 @@
+<div class="container">
+  @if (showtimes().length) {
+    <p class="section-label">Verfügbare Vorstellungen</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Kino</th>
+          <th>Datum</th>
+          <th>Uhrzeit</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (showtime of showtimes(); track showtime.id) {
+          <tr (click)="onSelect(showtime)" style="cursor: pointer">
+            <td>{{ showtime.theater }}</td>
+            <td>{{ showtime.date | date: 'mediumDate' }}</td>
+            <td>
+              <span class="time-chip">{{ showtime.time }}</span>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else if (!isLoading()) {
+    <p class="empty-text">Keine Vorstellungen für den ausgewählten Film gefunden</p>
+  }
+</div>

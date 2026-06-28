@@ -1,0 +1,75 @@
+<div class="card">
+  <h1 class="title">{{ pageTitle }}</h1>
+
+  @if (isLoading()) {
+    <p class="status-text">Filme werden geladen…</p>
+  } @else if (errorMessage()) {
+    <p class="error-text">Ein Fehler ist aufgetreten: {{ errorMessage() }}</p>
+  } @else {
+    <div class="select-wrapper">
+      <label class="field-label" for="movieSelect">Film</label>
+      <select id="movieSelect" [(ngModel)]="selectedMovie">
+        <option value="undefined" selected>-- Film auswählen --</option>
+        @for (movie of movies(); track movie.id) {
+          <option [ngValue]="movie">{{ movie.movieName }}</option>
+        }
+      </select>
+    </div>
+
+    @if (selectedMovie()) {
+      <div class="movie-info">
+        <p class="movie-name">{{ selectedMovie()?.movieName }}</p>
+        <span class="genre-badge">{{ selectedMovie()?.genre }}</span>
+        <p class="description">{{ selectedMovie()?.description }}</p>
+      </div>
+
+      <div class="booking-row">
+        <div class="booking-field">
+          <span class="field-label">Ticketpreis</span>
+          <span class="field-value">{{ selectedMovie()?.price | currency: 'EUR' }}</span>
+        </div>
+        <div class="booking-field">
+          <label class="field-label" for="tickets">Tickets</label>
+          <div class="counter">
+            <button class="counter-btn" (click)="onDecrease()">-</button>
+            <input class="counter-input" id="tickets" type="number" [(ngModel)]="tickets" />
+            <button class="counter-btn" (click)="onIncrease()">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="total-row">
+        <span class="total-label">Gesamt</span>
+        <span class="total-value" [style.color]="color()">{{ total() | currency: 'EUR' }}</span>
+      </div>
+
+      <app-showtime-list
+        [showtimes]="showtimes()"
+        [isLoading]="showtimesLoading()"
+        (showtimeSelected)="onShowtimeSelected($event)"
+      />
+
+      @if (selectedShowtime()) {
+        <div class="confirmation">
+          <p class="confirmation-label">Gewählte Vorstellung</p>
+          <div class="confirmation-row">
+            <div class="booking-field">
+              <span class="field-label">Kino</span>
+              <span class="field-value">{{ selectedShowtime()?.theater }}</span>
+            </div>
+            <div class="booking-field">
+              <span class="field-label">Datum</span>
+              <span class="field-value">{{ selectedShowtime()?.date | date: 'mediumDate' }}</span>
+            </div>
+            <div class="booking-field">
+              <span class="field-label">Uhrzeit</span>
+              <span class="field-value">{{ selectedShowtime()?.time }}</span>
+            </div>
+          </div>
+        </div>
+      }
+    } @else {
+      <p class="empty-state">Wähle einen Film aus, um die Buchung zu starten.</p>
+    }
+  }
+</div>
